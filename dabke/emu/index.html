@@ -49,6 +49,13 @@ a { color: var(--accent); }
 .start[hidden] { display: none; }
 .turn { display: none; margin: 0 0 .8rem; color: var(--muted); font-size: .92rem; }
 @media (orientation: portrait) and (max-width: 700px) { .turn { display: block; } }
+/* a phone turned sideways: the whole panel on the screen at once, as large as the height lets it be (the knobs, the
+   buttons and the keys together: SEL held with a key is two fingers), the title kept for the screen reader only */
+@media (orientation: landscape) and (max-height: 520px) {
+  body { padding-block: 4px 32px; }
+  body > header { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .device { min-width: 0; width: min(100%, calc((100vh - 10px) * 1000 / 640)); width: min(100%, calc((100dvh - 10px) * 1000 / 640)); margin-inline: auto; }
+}
 .start button:disabled { opacity: .6; cursor: progress; }
 .bar { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center; margin: .9rem 0 0; color: var(--muted); font-size: .92rem; }
 .bar button, .speak button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: .3em .8em; cursor: pointer; min-height: 2.2em; }
@@ -443,13 +450,14 @@ for (const k of Object.values(knobs)) {
   k.hit.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     k.hit.setPointerCapture(e.pointerId);
-    drag = { y: e.clientY, acc: 0 };
+    drag = { y: e.clientY, acc: 0, touch: e.pointerType === "touch" };
   });
   k.hit.addEventListener("pointermove", (e) => {
     if (!drag) return;
     drag.acc += drag.y - e.clientY;
     drag.y = e.clientY;
-    const step = k.role === "master" ? 3 : 7;
+    // a finger: a detent every 22 px (some 4 mm on a phone), so a raag or a drone can be picked one at a time; a mouse 7
+    const step = k.role === "master" ? (drag.touch ? 6 : 3) : (drag.touch ? 22 : 7);
     const n = Math.trunc(drag.acc / step);
     if (n) { drag.acc -= n * step; turn(k, n); }
   });
