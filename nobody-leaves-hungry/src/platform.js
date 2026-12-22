@@ -11,8 +11,9 @@ export class Platform{
   play(b){ if(b===this.playing) return; this.playing=b; this.call('game',b?'gameplayStart':'gameplayStop'); }
   happy(){ this.call('game','happytime'); }
   muted(cb){ if(!this.on) return false; try{ this.sdk.game.addSettingsChangeListener(s=>cb(!!s.muteAudio)); return !!this.sdk.game.settings.muteAudio; }catch(e){ return false; } }
-  load(){ let t=null; try{ t=this.on?this.sdk.data.getItem(KEY):localStorage.getItem(KEY); }catch(e){} try{ return t?JSON.parse(t):null; }catch(e){ return null; } }
-  save(o){ const t=JSON.stringify(o); try{ this.on?this.sdk.data.setItem(KEY,t):localStorage.setItem(KEY,t); }catch(e){} }
-  clear(){ try{ this.on?this.sdk.data.removeItem(KEY):localStorage.removeItem(KEY); }catch(e){} }
+  // reading: their storage. If it refuses, the browser's. A save left in the browser by a visit where their toolkit did not load in time counts when it is the newer one
+  load(){ const rd=t=>{ try{ return t?JSON.parse(t):null; }catch(e){ return null; } }; let a=null,b=null; if(this.on) try{ a=rd(this.sdk.data.getItem(KEY)); }catch(e){ this.own=true; } try{ b=rd(localStorage.getItem(KEY)); }catch(e){} return !this.on||this.own||(b&&(!a||(b.at||0)>(a.at||0)))?b:a; }
+  save(o){ const t=JSON.stringify(o); if(this.on&&!this.own) try{ this.sdk.data.setItem(KEY,t); return; }catch(e){ this.own=true; } try{ localStorage.setItem(KEY,t); }catch(e){} }
+  clear(){ try{ this.on&&!this.own?this.sdk.data.removeItem(KEY):localStorage.removeItem(KEY); }catch(e){} }
   ad(type,start,done){ if(!this.on){ done(false); return; } try{ this.sdk.ad.requestAd(type,{adStarted:start,adFinished:()=>done(true),adError:()=>done(false)}); }catch(e){ done(false); } }
 }
