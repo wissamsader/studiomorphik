@@ -1,0 +1,2 @@
+// the man, recorded: where each sound sits in voice.bin, its size, how long it lasts (made by audio/pack.py)
+export const VLEN=96768,VO={"where":[0,5880,0.78],"got":[5880,5880,0.77],"sorry":[11760,5376,0.7],"quiet":[17136,7728,1.05],"work":[24864,6216,0.83],"not":[31080,6720,0.91],"face":[37800,7392,1.0],"please":[45192,5208,0.68],"ow":[50400,4200,0.54],"ow2":[54600,3360,0.41],"ah":[57960,2856,0.34],"hm":[60816,3864,0.5],"scream":[64680,19656,2.75],"gasp":[84336,3696,0.46],"burp":[88032,2352,0.27],"shh":[90384,6384,0.86]};
